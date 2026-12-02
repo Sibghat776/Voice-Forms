@@ -1,0 +1,39 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# testing
+coverage/
+.vitest/
+test-results/
+playwright-report/
+
+# misc
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+.vercel
+backups/
+backup-*.json
+.idea/
+.vscode/*
+!.vscode/extensions.json
