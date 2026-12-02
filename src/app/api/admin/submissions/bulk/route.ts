@@ -4,6 +4,7 @@ import { SubmissionModel } from "@/models";
 import { ApiError, handleRouteError, logAudit, ok, parseJson, requireAdmin } from "@/lib/api";
 import { STATUSES } from "@/lib/config";
 import { objectIdSchema } from "@/lib/form-schema";
+import { clearStatsCache } from "@/lib/stats";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,11 +32,13 @@ export async function POST(req: Request) {
         { $set: { status: input.status } },
       );
       await logAudit("submission.bulk_status", `${result.modifiedCount} responses`, { status: String(input.status) });
+      clearStatsCache();
       return ok({ updated: result.modifiedCount });
     }
 
     const result = await SubmissionModel.deleteMany({ _id: { $in: ids } });
     await logAudit("submission.bulk_delete", `${result.deletedCount} responses`);
+    clearStatsCache();
     return ok({ deleted: result.deletedCount });
   } catch (error) {
     return handleRouteError(error);

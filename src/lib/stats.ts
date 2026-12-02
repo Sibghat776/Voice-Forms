@@ -5,6 +5,13 @@ import type { FormField } from "./form-schema";
 import { formatDate } from "./utils";
 
 const TIMEZONE = "Asia/Karachi";
+const STATS_TTL_MS = 30_000;
+const statsCache = new Map<number, { at: number; data: DashboardStats }>();
+
+/** Clears the short-lived dashboard cache after a write. */
+export function clearStatsCache() {
+  statsCache.clear();
+}
 
 export interface DashboardStats {
   totals: {
@@ -67,8 +74,11 @@ function dateKey(date: Date): string {
 }
 
 export async function getDashboardStats(rangeDays = 30): Promise<DashboardStats> {
-  await connectDB();
   const days = [7, 30, 90].includes(rangeDays) ? rangeDays : 30;
+  const cached = statsCache.get(days);
+  if (cached && Date.now() - cached.at < STATS_TTL_MS) return cached.data;
+
+  await connectDB();
   const now = new Date();
   const startOfToday = new Date(now);
   startOfToday.setHours(0, 0, 0, 0);
@@ -104,7 +114,7 @@ export async function getDashboardStats(rangeDays = 30): Promise<DashboardStats>
         { $project: { formId: "$_id.formId", type: "$_id.type", count: 1, _id: 0 } },
       ]),
       SubmissionModel.aggregate<{ _id: string; count: number }>([
-        { $match: { createdAt: { $gte: seriesStart }, $lt: new Date(startOfToday.getTime() + 86_400_000) } },
+        { $match: { createdAt: { $gte: seriesStart, $lt: new Date(startOfToday.getTime() + 86_400_000) } } },
         {
           $group: {
             _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt", timezone: TIMEZONE } },
@@ -230,7 +240,7 @@ export async function getDashboardStats(rangeDays = 30): Promise<DashboardStats>
     })),
   };
 
-  return {
+  const result: DashboardStats = {
     totals: {
       events: events.length,
       forms: forms.length,
@@ -281,4 +291,6 @@ export async function getDashboardStats(rangeDays = 30): Promise<DashboardStats>
     rangeDays: days,
     generatedAt: new Date().toISOString(),
   };
+  statsCache.set(days, { at: Date.now(), data: result });
+  return result;
 }

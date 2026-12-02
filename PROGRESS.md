@@ -4,9 +4,23 @@ Last updated: 2 December 2026
 
 ## Status
 
-Feature-complete and verified locally. Production deployment, live-database acceptance, and Lighthouse measurement are owner actions (see below).
+Final polish in progress: fixing the dashboard stats failure, simplifying the admin, repairing dark mode, redesigning the home page, rewriting copy, and completing browser verification.
 
-## Completed
+## Final polish checklist
+
+- [ ] 0. Re-read docs, add this checklist, protect `.env.example`
+- [ ] 1. Rules audit (env vars, domain, no secrets, serverless)
+- [ ] 2. Fix `/api/admin/stats` `$lt` failure, audit all aggregations, add stats/analytics/organogram tests, independent widget errors, 30s cache
+- [ ] 3. Simplify admin to Overview, Forms, Responses, Activity; remove Exports/CSV/VCF/JSON; keep PDF, WhatsApp, print
+- [ ] 4. Fix dark mode everywhere; paper form card; admin tokens; contrast test
+- [ ] 5. Redesign `/` as pressable form button-card with motion and footer-only Admin link
+- [ ] 6. Rewrite visible copy in short, human English
+- [ ] 7. Animation and interaction polish with shared primitives and reduced motion
+- [ ] 8. Proxy migration, scroll behavior, dev-only CSP eval, Playwright screenshots, browser walkthrough, Lighthouse
+- [ ] 9. Prove every acceptance criterion
+- [ ] 10. Print final report
+
+## Completed (previous build)
 
 - [x] Next.js 16 + TypeScript strict + Tailwind 4 scaffold, security headers, CSP, file tracing
 - [x] Two-variable configuration (`MONGODB_URI`, `ADMIN_PASSWORD`), HKDF-derived keys, DB name switching

@@ -4,6 +4,7 @@ import { EventModel, FormModel, SubmissionModel } from "@/models";
 import { ApiError, handleRouteError, logAudit, ok, parseJson, requireAdmin } from "@/lib/api";
 import { objectIdSchema } from "@/lib/form-schema";
 import { STATUSES } from "@/lib/config";
+import { clearStatsCache } from "@/lib/stats";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -79,6 +80,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       status: submission.status,
       form: String(submission.formId),
     });
+    clearStatsCache();
     return ok({ status: submission.status, note: submission.note });
   } catch (error) {
     return handleRouteError(error);
@@ -94,6 +96,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     const submission = await SubmissionModel.findByIdAndDelete(id).lean();
     if (!submission) throw new ApiError(404, "NOT_FOUND", "That response could not be found.");
     await logAudit("submission.deleted", submission.refNo, { form: String(submission.formId) });
+    clearStatsCache();
     return ok({ deleted: true });
   } catch (error) {
     return handleRouteError(error);

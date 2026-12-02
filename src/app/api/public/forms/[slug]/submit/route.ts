@@ -7,6 +7,7 @@ import { ApiError, assertNoOperators, fail, handleRouteError, ok, parseJson, req
 import { hitRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 import { clientIp, createReceiptToken, hashIp, userAgentFamily } from "@/lib/tokens";
 import { logAudit } from "@/lib/api";
+import { clearStatsCache } from "@/lib/stats";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -134,6 +135,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     });
 
     await logAudit("submission.created", `${form.slug}:${reference}`, { form: String(form._id) });
+    clearStatsCache();
 
     return ok(
       {
