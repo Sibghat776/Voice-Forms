@@ -10,7 +10,6 @@ import {
 } from "@/lib/tokens";
 import { conventionFields } from "@/lib/templates";
 import { validateAnswers } from "@/lib/form-schema";
-import { csvSafeCell } from "@/lib/utils";
 
 describe("password and session security", () => {
   it("compares the admin password in constant time and rejects near matches", () => {
@@ -85,12 +84,5 @@ describe("input hardening", () => {
       headers: { origin: "https://voice-forms.vercel.app" },
     });
     expect(isSameOrigin(good)).toBe(true);
-  });
-
-  it("neutralises spreadsheet formula injection", () => {
-    expect(csvSafeCell("=SUM(A1:A2)")).toBe('"\'=SUM(A1:A2)"');
-    expect(csvSafeCell("+923001234567")).toBe('"\'+923001234567"');
-    expect(csvSafeCell("Normal school")).toBe('"Normal school"');
-    expect(csvSafeCell('He said "hello"')).toBe('"He said ""hello"""');
   });
 });

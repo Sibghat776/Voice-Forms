@@ -37,13 +37,13 @@ All four must pass. `npm run build` is the only reliable check for App Router ro
 - Route Handlers live under `src/app/api`, return JSON via `src/lib/api.ts`, and must call `requireAdmin`/CSRF checks for admin mutations.
 - Validation runs on both client and server. Server validation is authoritative; reuse Zod schemas from `src/lib/form-schema.ts`.
 - Use `SITE`, `PALETTE`, and session constants from `src/lib/config.ts` instead of literals.
-- PDFs use bundled fonts through `src/lib/pdf/fonts.ts`. Adding a font means adding the TTF under `src/assets/fonts` and to `outputFileTracingIncludes` in `next.config.ts`.
-- The form builder's state lives in `src/components/admin/builder/builder.tsx`; keep the undo/redo document model and autosave contract intact.
+- Web fonts are bundled as WOFF2 in `src/app/layout.tsx`; PDFs use the TTF copies through `src/lib/pdf/fonts.ts`. Adding a font means adding both formats under `src/assets/fonts` and keeping the TTF in `outputFileTracingIncludes` (`next.config.ts`).
+- The form builder's state lives in `src/components/admin/builder/builder.tsx`; keep the undo/redo document model and autosave contract intact. Saves are serialized through `saveQueueRef` so publish cannot race the first create.
 - Test files live in `tests/` and run with Vitest. Do not weaken security assertions to make a test pass.
 
 ## Things that look odd on purpose
 
 - `react-hooks/set-state-in-effect` is disabled because admin screens load data with effects and then set state.
 - `jsx-a11y/alt-text` is disabled for `src/lib/pdf/*` only; react-pdf `Image` components do not use DOM `alt`.
-- Session cookies are opaque `sid.exp.sig` values; middleware checks signature and expiry at the edge, while the protected layout re-checks the session record, revocation, and idle timeout against MongoDB.
+- Session cookies are opaque `sid.exp.sig` values; `src/proxy.ts` checks signature and expiry at the edge, while the protected layout re-checks the session record, revocation, and idle timeout against MongoDB.
 - Public form submissions require a same-origin `Origin` in production. Non-production requests without an `Origin` are allowed so server-side tests and tools work.

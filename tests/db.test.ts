@@ -100,8 +100,8 @@ describe("database, seed and shared rate limiting", () => {
   });
 
   it("writes audit entries without personal fields", async () => {
-    await AuditModel.create({ action: "export.csv", target: "principals-convention-2026", meta: { responses: 120 } });
-    const entry = await AuditModel.findOne({ action: "export.csv" }).lean();
+    await AuditModel.create({ action: "report.pdf", target: "principals-convention-2026", meta: { responses: 120 } });
+    const entry = await AuditModel.findOne({ action: "report.pdf" }).lean();
     expect(entry?.target).toBe("principals-convention-2026");
     expect(entry?.meta).toEqual({ responses: 120 });
   });

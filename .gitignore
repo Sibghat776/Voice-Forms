@@ -26,6 +26,7 @@ coverage/
 .vitest/
 test-results/
 playwright-report/
+screenshots/
 
 # misc
 .DS_Store

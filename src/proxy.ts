@@ -8,7 +8,7 @@ import { verifySessionSignature } from "@/lib/edge-session";
  * performs the authoritative database check, including revocation and idle
  * timeout, so a deleted session is rejected even with a valid signature.
  */
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   const isLogin = pathname === "/admin/login";
   const cookie = req.cookies.get(SESSION_COOKIE)?.value;

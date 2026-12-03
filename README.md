@@ -47,13 +47,14 @@ Use a long, unique `ADMIN_PASSWORD` (16+ characters). There are no other secrets
 | `npm run typecheck` | `tsc --noEmit` in strict mode. |
 | `npm test` | Run the Vitest suite once (unit, security, database, PDF). |
 | `npm run test:watch` | Vitest in watch mode. |
+| `npm run test:e2e` | Run the Playwright walkthrough against a running app on port 3000. |
 | `npm run format` | Format with Prettier. |
 
 ## Features
 
 ### Public experience
 
-- Landing page with event highlights, programme, and a direct link to the live form.
+- Landing page with one large pressable card per open form, a subtle tilt/shine interaction, and an empty state.
 - Public form at `/f/[slug]` with draft, scheduled, closed, and response-limit states.
 - All field types: short/long text, email, phone (with country code), number, date, time, radio, checkbox group, select, consent, rating, file/image upload, signature, section headings, and repeaters.
 - Conditional visibility, per-field validation, required markers, and a completion progress bar.
@@ -64,14 +65,13 @@ Use a long, unique `ADMIN_PASSWORD` (16+ characters). There are no other secrets
 ### Admin
 
 - Password-only login with HttpOnly signed session cookies, CSRF protection, idle timeout, database-backed revocation, and lockout after repeated failures.
-- Dashboard with KPI cards, submissions over time, status split, designation distribution, daily heatmap, conversion funnel, best-export view, organogram, and recent responses.
-- Event manager and event detail pages.
-- Forms manager, duplicate, publish/unpublish, share dialog with QR code and copyable link.
+- Four-section admin: Overview, Forms, Responses, and Activity.
+- Overview with four KPI cards, a Summary/Insights switch, responses over time, status split, daily heatmap, conversion funnel, organogram, and recent responses. Each widget has its own error boundary and skeleton.
+- Forms manager with event filtering, duplicate, publish/close, and a share dialog with QR code, copy link, WhatsApp, and public preview.
 - Form maker with drag-and-drop fields, field/form/design property tabs, conditional logic, repeaters, templates, theme colours, live preview, autosave, and undo/redo.
-- Responses manager with search, filters, sorting, pagination, bulk status updates, bulk delete, detail drawer, admin notes, and per-response PDF.
-- Analytics page with charts and an analytics PDF.
-- Exports: branded PDF report, CSV, VCF, and JSON, all filtered and capped safely.
+- Responses manager with search, event/form/status/date filters, sorting, pagination, bulk status updates, bulk delete, detail drawer, admin notes, per-response PDF, print, WhatsApp, and one filtered PDF report.
 - Activity timeline backed by audit logs.
+- 30-second in-memory stats cache, cleared whenever a response changes.
 
 ### PDFs
 
@@ -86,7 +86,7 @@ Receipt downloads require a signed, time-limited token; there is no public enume
 - `src/lib/config.ts` — canonical URL (`https://voice-forms.vercel.app`), palette, environment parsing, database name, and session constants. This is the only place the domain appears.
 - `src/lib/form-schema.ts` — field definitions and runtime schemas, answer normalisation, image magic bytes, visibility, and progress.
 - `src/lib/seed.ts` — idempotent seed guarded by a `Meta` flag; safe to call on every cold start. Seeding never overwrites existing content and never recreates deleted seed data.
-- `src/lib/auth.ts`, `tokens.ts`, `edge-session.ts`, `src/middleware.ts` — HKDF key derivation, HMAC session cookies, CSRF, and edge-safe session checks. Protected layouts still verify the session in MongoDB.
+- `src/lib/auth.ts`, `tokens.ts`, `edge-session.ts`, `src/proxy.ts` — HKDF key derivation, HMAC session cookies, CSRF, and edge-safe session checks. Protected layouts still verify the session in MongoDB.
 - `src/lib/pdf/*` — document layouts and render helpers. Fonts and the logo are bundled read-only assets listed in `outputFileTracingIncludes`.
 - `src/app/api/*` — Route Handlers for public submission, receipts, QR codes, auth, admin data, analytics, exports, health, and audit activity.
 - `src/components/admin/builder/*` — the form maker state machine and canvas.
@@ -120,7 +120,9 @@ Security headers, CSP, and HSTS are configured in `next.config.ts`. No writes ar
 npm test
 ```
 
-The suite covers field validation and visibility, image magic bytes, session/CSRF/rate-limit helpers, PDF page layout and links, seed idempotency, atomic counters, unique reference numbers, and audit entries. Database tests use an in-memory MongoDB and never touch a real database.
+The suite covers field validation and visibility, image magic bytes, session/CSRF/rate-limit helpers, PDF page layout and links, seed idempotency, atomic counters, unique reference numbers, stats aggregation/cache, WCAG AA colour tokens, and audit entries. Database tests use an in-memory MongoDB and never touch a real database.
+
+`npm run test:e2e` drives a production build through admin sign-in, dashboard, form creation, publish, public submission with a stamp and signature, response review, status change, both PDF downloads, WhatsApp share, and sign-out. It expects `http://localhost:3000` and writes screenshots to `screenshots/`.
 
 ## Operational notes
 
