@@ -249,17 +249,6 @@ function FieldProperties({
               onChange={(event) => patch({ maxLength: event.target.value ? Number(event.target.value) : undefined })}
             />
           </Field>
-          <div className="col-span-2">
-            <Field label="Custom pattern (regex)" htmlFor="prop-pattern" hint="Optional. Applied in addition to the built-in validation.">
-              <Input
-                id="prop-pattern"
-                value={field.pattern ?? ""}
-                onChange={(event) => patch({ pattern: event.target.value })}
-                placeholder="^[A-Z]{2}-\\d{4}$"
-                className="font-mono text-xs"
-              />
-            </Field>
-          </div>
         </div>
       ) : null}
 
@@ -506,7 +495,7 @@ function FormProperties({
             maxLength={12}
           />
         </Field>
-        <Field label="Submission cap" htmlFor="settings-cap" hint="Leave empty for unlimited." className="mt-2">
+        <Field label="Response limit" htmlFor="settings-cap" hint="Leave empty for no limit." className="mt-2">
           <Input
             id="settings-cap"
             type="number"

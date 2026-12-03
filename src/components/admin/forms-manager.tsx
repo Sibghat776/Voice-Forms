@@ -13,7 +13,7 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
-import { Badge, Button, EmptyState, Input, PageHeader, Skeleton } from "@/components/ui/primitives";
+import { Badge, Button, EmptyState, Input, PageHeader, Select, Skeleton } from "@/components/ui/primitives";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/toast";
 import { ShareDialog } from "./share-dialog";
@@ -39,6 +39,7 @@ export function FormsManager() {
   const { toast } = useToast();
   const [forms, setForms] = useState<FormRow[] | null>(null);
   const [status, setStatus] = useState<StatusFilter>("all");
+  const [eventFilter, setEventFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [sharing, setSharing] = useState<FormRow | null>(null);
   const [deleting, setDeleting] = useState<FormRow | null>(null);
@@ -61,14 +62,21 @@ export function FormsManager() {
     void load();
   }, [load]);
 
+  const events = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const form of forms ?? []) map.set(form.eventId, form.eventName);
+    return [...map.entries()].map(([id, name]) => ({ id, name }));
+  }, [forms]);
+
   const filtered = useMemo(() => {
     if (!forms) return [];
     return forms.filter((form) => {
       if (status !== "all" && form.status !== status) return false;
+      if (eventFilter !== "all" && form.eventId !== eventFilter) return false;
       if (query.trim() && !`${form.title} ${form.slug} ${form.eventName}`.toLowerCase().includes(query.trim().toLowerCase())) return false;
       return true;
     });
-  }, [forms, status, query]);
+  }, [forms, status, eventFilter, query]);
 
   const setFormStatus = async (form: FormRow, next: "draft" | "published" | "closed") => {
     setWorkingId(form.id);
@@ -125,8 +133,8 @@ export function FormsManager() {
     <div>
       <PageHeader
         kicker="Forms"
-        title="Every form, one place"
-        description="Draft, publish, duplicate and share. Published forms appear on the public site immediately."
+        title="Forms"
+        description="Create, publish and share your forms."
         actions={
           <Link
             href="/admin/forms/new"
@@ -154,15 +162,30 @@ export function FormsManager() {
             </button>
           ))}
         </div>
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--muted)]" aria-hidden />
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search forms…"
-            aria-label="Search forms"
-            className="h-9 pl-9 text-sm"
-          />
+        <div className="flex w-full gap-2 sm:max-w-md">
+          <Select
+            value={eventFilter}
+            onChange={(event) => setEventFilter(event.target.value)}
+            aria-label="Filter by event"
+            className="h-9 w-44 shrink-0 text-sm"
+          >
+            <option value="all">All events</option>
+            {events.map((event) => (
+              <option key={event.id} value={event.id}>
+                {event.name}
+              </option>
+            ))}
+          </Select>
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--muted)]" aria-hidden />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search forms…"
+              aria-label="Search forms"
+              className="h-9 pl-9 text-sm"
+            />
+          </div>
         </div>
       </div>
 
@@ -177,7 +200,7 @@ export function FormsManager() {
           title={forms.length === 0 ? "No forms yet" : "No forms match this filter"}
           description={
             forms.length === 0
-              ? "Create a form from scratch or start from the school registration template."
+              ? "Create your first form."
               : "Try a different status or clear the search."
           }
           action={
@@ -186,7 +209,7 @@ export function FormsManager() {
                 <Plus className="size-4" /> Create a form
               </Link>
             ) : (
-              <Button variant="outline" onClick={() => { setQuery(""); setStatus("all"); }}>
+              <Button variant="outline" onClick={() => { setQuery(""); setStatus("all"); setEventFilter("all"); }}>
                 Clear filters
               </Button>
             )
@@ -293,7 +316,7 @@ export function FormsManager() {
         onConfirm={() => void remove()}
         busy={busy}
         title={`Delete “${deleting?.title ?? "this form"}”?`}
-        description="This permanently deletes the form, its responses, its counter and its analytics. Download a backup first if you need the data."
+        description="This permanently deletes the form and every response it received."
         confirmLabel="Delete permanently"
       />
     </div>

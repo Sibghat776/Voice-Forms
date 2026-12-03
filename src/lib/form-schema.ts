@@ -316,19 +316,6 @@ export const formInputSchema = z.object({
   settings: settingsSchema,
 });
 
-export const eventInputSchema = z.object({
-  name: z.string().min(2).max(160),
-  slug: z
-    .string()
-    .min(2)
-    .max(120)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and single hyphens"),
-  description: z.string().max(2000).default(""),
-  startDate: z.string().max(40).nullable().optional(),
-  endDate: z.string().max(40).nullable().optional(),
-  status: z.enum(["active", "archived"]).default("active"),
-});
-
 /* ---------------------------------------------------------------- helpers */
 export const INPUT_TYPES: FieldType[] = [
   "short_text",

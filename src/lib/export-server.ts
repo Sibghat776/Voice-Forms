@@ -1,7 +1,8 @@
 import { connectDB } from "./db";
 import { EventModel, FormModel, SubmissionModel } from "@/models";
-import { ApiError } from "./api";
-import { objectIdSchema } from "./form-schema";
+import { ApiError, escapeRegex } from "./api";
+import { STATUSES, type SubmissionStatus } from "./config";
+import { objectIdSchema, type FormField } from "./form-schema";
 
 export interface ExportBundle {
   submissions: {
@@ -33,6 +34,10 @@ export async function loadExportBundle(url: URL, limit = 5000): Promise<ExportBu
   const rawIds = url.searchParams.get("ids");
   const formId = url.searchParams.get("formId");
   const eventId = url.searchParams.get("eventId");
+  const status = url.searchParams.get("status");
+  const from = url.searchParams.get("from");
+  const to = url.searchParams.get("to");
+  const q = (url.searchParams.get("q") ?? "").trim().slice(0, 100);
 
   if (formId && !objectIdSchema.safeParse(formId).success) throw new ApiError(400, "INVALID_ID", "Invalid form identifier.");
   if (eventId && !objectIdSchema.safeParse(eventId).success) throw new ApiError(400, "INVALID_ID", "Invalid event identifier.");
@@ -52,6 +57,35 @@ export async function loadExportBundle(url: URL, limit = 5000): Promise<ExportBu
   if (ids.length > 0) filter._id = { $in: ids };
   if (formId) filter.formId = formId;
   if (eventId) filter.eventId = eventId;
+  if (status && status !== "all") {
+    if (!STATUSES.includes(status as SubmissionStatus)) throw new ApiError(400, "INVALID_STATUS", "Unknown status filter.");
+    filter.status = status as SubmissionStatus;
+  }
+  const range: Record<string, Date> = {};
+  if (from) {
+    const date = new Date(from);
+    if (Number.isNaN(date.getTime())) throw new ApiError(400, "INVALID_DATE", "Invalid start date.");
+    range.$gte = date;
+  }
+  if (to) {
+    const date = new Date(to);
+    if (Number.isNaN(date.getTime())) throw new ApiError(400, "INVALID_DATE", "Invalid end date.");
+    date.setHours(23, 59, 59, 999);
+    range.$lte = date;
+  }
+  if (Object.keys(range).length > 0) filter.createdAt = range;
+  if (q) {
+    const safe = new RegExp(escapeRegex(q), "i");
+    const formDocs = await FormModel.find(formId ? { _id: formId } : {}).select("fields").limit(50).lean();
+    const answerIds = new Set<string>();
+    for (const form of formDocs) {
+      for (const field of (form.fields ?? []) as FormField[]) {
+        if (["short_text", "long_text", "phone", "email"].includes(field.type)) answerIds.add(field.id);
+      }
+    }
+    const answerConditions = [...answerIds].slice(0, 40).map((id) => ({ [`answers.${id}`]: safe }));
+    filter.$or = [{ refNo: safe }, ...answerConditions];
+  }
 
   const submissions = await SubmissionModel.find(filter)
     .sort({ createdAt: 1 })
@@ -95,14 +129,5 @@ export async function loadExportBundle(url: URL, limit = 5000): Promise<ExportBu
     eventName: event?.name ?? "Voice of Private Schools Association",
     eventId: eventId ?? (eventIds[0] ?? null),
     formId: formId ?? (formIds[0] ?? null),
-  };
-}
-
-export function attachmentHeaders(filename: string, type: string) {
-  return {
-    "Content-Type": type,
-    "Content-Disposition": `attachment; filename="${filename.replace(/[^a-z0-9.\-_]/gi, "-")}"`,
-    "Cache-Control": "private, no-store",
-    "X-Content-Type-Options": "nosniff",
   };
 }

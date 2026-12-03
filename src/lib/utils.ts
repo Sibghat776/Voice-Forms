@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { format, formatDistanceToNow } from "date-fns";
-import type { FormField, FormField as Field } from "./form-schema";
+import type { FormField } from "./form-schema";
 import { formatPhoneDisplay, normalizePhone } from "./form-schema";
 import type { SubmissionStatus } from "./config";
 
@@ -87,66 +87,4 @@ export function stringifyAnswer(field: FormField, value: unknown): string {
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (field.type === "image" || field.type === "signature" || field.type === "file") return "[uploaded image]";
   return String(value);
-}
-
-/** Flatten answers into label/value pairs for CSV, PDF tables and search. */
-export function flattenAnswers(fields: FormField[], answers: Record<string, unknown>) {
-  const out: { field: FormField; label: string; value: string }[] = [];
-  for (const field of fields) {
-    if (!["short_text", "long_text", "phone", "email", "number", "date", "time", "select", "radio", "checkboxes", "designation", "yesno", "rating", "image", "signature", "file"].includes(field.type)) continue;
-    out.push({ field, label: field.label, value: stringifyAnswer(field, answers[field.id]) });
-  }
-  return out;
-}
-
-/* ----------------------------------------------------------- CSV utilities */
-/** Neutralise spreadsheet formula injection without losing the visible value. */
-export function csvSafeCell(value: unknown): string {
-  let text = value === undefined || value === null ? "" : String(value);
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-  return `"${text.replace(/"/g, '""')}"`;
-}
-
-export function buildCsv(rows: string[][]): string {
-  return rows.map((row) => row.map(csvSafeCell).join(",")).join("\r\n");
-}
-
-export function escapeVcf(value: string): string {
-  return value.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
-}
-
-export function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
-export function pluralize(count: number, one: string, many = `${one}s`) {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
-export function lastNMonths(n: number): { key: string; label: string; start: Date; end: Date }[] {
-  const now = new Date();
-  const months: { key: string; label: string; start: Date; end: Date }[] = [];
-  for (let i = n - 1; i >= 0; i -= 1) {
-    const start = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const end = new Date(now.getFullYear(), now.getMonth() - i + 1, 1);
-    months.push({
-      key: `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}`,
-      label: format(start, "MMM"),
-      start,
-      end,
-    });
-  }
-  return months;
-}
-
-export function valueFromAnswers(fields: Field[], answers: Record<string, unknown>, matcher: RegExp): string {
-  const field = fields.find((f) => matcher.test(f.label));
-  if (!field) return "";
-  const raw = answers[field.id];
-  return typeof raw === "string" ? raw : "";
 }

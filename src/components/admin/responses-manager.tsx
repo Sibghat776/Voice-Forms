@@ -96,11 +96,12 @@ export function ResponsesManager({
   const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
   const [status, setStatus] = useState(initialStatus || "all");
   const [formId, setFormId] = useState(initialFormId);
+  const [eventFilter, setEventFilter] = useState("all");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [sort, setSort] = useState("createdAt");
   const [loading, setLoading] = useState(true);
-  const [forms, setForms] = useState<{ id: string; title: string; eventName: string }[]>([]);
+  const [forms, setForms] = useState<{ id: string; title: string; eventId: string; eventName: string }[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -122,7 +123,7 @@ export function ResponsesManager({
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedQuery, status, formId, from, to, sort]);
+  }, [debouncedQuery, status, formId, eventFilter, from, to, sort]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -131,6 +132,7 @@ export function ResponsesManager({
       if (debouncedQuery) params.set("q", debouncedQuery);
       if (status !== "all") params.set("status", status);
       if (formId) params.set("formId", formId);
+      if (eventFilter !== "all") params.set("eventId", eventFilter);
       if (from) params.set("from", from);
       if (to) params.set("to", to);
       const response = await fetch(`/api/admin/submissions?${params.toString()}`, { cache: "no-store" });
@@ -146,7 +148,7 @@ export function ResponsesManager({
     } finally {
       setLoading(false);
     }
-  }, [page, sort, debouncedQuery, status, formId, from, to, toast]);
+  }, [page, sort, debouncedQuery, status, formId, eventFilter, from, to, toast]);
 
   useEffect(() => {
     void load();
@@ -156,7 +158,7 @@ export function ResponsesManager({
     (async () => {
       try {
         const response = await fetch("/api/admin/forms", { cache: "no-store" });
-        const payload = (await response.json()) as { ok: true; data: { forms: { id: string; title: string; eventName: string }[] } } | { ok: false };
+        const payload = (await response.json()) as { ok: true; data: { forms: { id: string; title: string; eventId: string; eventName: string }[] } } | { ok: false };
         if (response.ok && payload.ok) setForms(payload.data.forms);
       } catch {
         /* filter list stays empty */
@@ -285,23 +287,44 @@ export function ResponsesManager({
     }
   };
 
-  const selectedQuery = useMemo(() => selected.map((id) => encodeURIComponent(id)).join(","), [selected]);
-  const activeFilters = Boolean(debouncedQuery || status !== "all" || formId || from || to);
+  const pdfHref = useMemo(() => {
+    if (!formId) return "";
+    const params = new URLSearchParams({ formId });
+    if (status !== "all") params.set("status", status);
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    if (debouncedQuery) params.set("q", debouncedQuery);
+    return `/api/admin/exports/pdf?${params.toString()}`;
+  }, [formId, status, from, to, debouncedQuery]);
+  const activeFilters = Boolean(debouncedQuery || status !== "all" || formId || eventFilter !== "all" || from || to);
 
   return (
     <div>
       <PageHeader
         kicker="Responses"
-        title="Every answer, searchable"
-        description="Search across answers, filter by form or status, review each response and export exactly what you need."
+        title="Responses"
+        description="Search, filter and review every response."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={() => void load()} loading={loading} icon={<RefreshCw className="size-3.5" />}>
               Refresh
             </Button>
-            <Link href="/admin/exports" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold transition hover:border-teal-500">
-              <Download className="size-3.5" /> Exports
-            </Link>
+            {pdfHref ? (
+              <a
+                href={pdfHref}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-teal-700 px-3 text-xs font-semibold text-white transition hover:bg-teal-800 dark:bg-teal-400 dark:text-teal-950 dark:hover:bg-teal-300"
+              >
+                <Download className="size-3.5" /> Download PDF
+              </a>
+            ) : (
+              <span
+                title="Choose a form to download its report"
+                aria-disabled="true"
+                className="inline-flex h-8 cursor-not-allowed items-center gap-1.5 rounded-lg bg-[var(--surface-muted)] px-3 text-xs font-semibold text-[var(--muted)] opacity-60"
+              >
+                <Download className="size-3.5" /> Download PDF
+              </span>
+            )}
           </>
         }
       />
@@ -318,9 +341,17 @@ export function ResponsesManager({
               className="h-9 pl-9 text-sm"
             />
           </div>
+          <Select value={eventFilter} onChange={(event) => setEventFilter(event.target.value)} aria-label="Filter by event" className="h-9 text-sm xl:col-span-2">
+            <option value="all">All events</option>
+            {[...new Map(forms.map((form) => [form.eventId, form.eventName])).entries()].map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </Select>
           <Select value={formId} onChange={(event) => setFormId(event.target.value)} aria-label="Filter by form" className="h-9 text-sm xl:col-span-3">
             <option value="">All forms</option>
-            {forms.map((form) => (
+            {forms.filter((form) => eventFilter === "all" || form.eventId === eventFilter).map((form) => (
               <option key={form.id} value={form.id}>
                 {form.eventName} — {form.title}
               </option>
@@ -399,6 +430,7 @@ export function ResponsesManager({
                   setQuery("");
                   setStatus("all");
                   setFormId("");
+                  setEventFilter("all");
                   setFrom("");
                   setTo("");
                 }}
@@ -432,18 +464,6 @@ export function ResponsesManager({
                   Mark {STATUS_LABELS[option].toLowerCase()}
                 </button>
               ))}
-              <a
-                href={`/api/admin/exports/pdf?ids=${selectedQuery}`}
-                className="inline-flex items-center gap-1 rounded-md border border-teal-300/60 bg-white px-2 py-1 text-[10px] font-semibold text-teal-900 dark:bg-white/10 dark:text-teal-100"
-              >
-                <FileText className="size-3" /> PDF
-              </a>
-              <a
-                href={`/api/admin/exports/csv?ids=${selectedQuery}`}
-                className="inline-flex items-center gap-1 rounded-md border border-teal-300/60 bg-white px-2 py-1 text-[10px] font-semibold text-teal-900 dark:bg-white/10 dark:text-teal-100"
-              >
-                <Download className="size-3" /> CSV
-              </a>
               <button
                 type="button"
                 onClick={() => setBulkDelete(true)}
@@ -482,6 +502,7 @@ export function ResponsesManager({
                   setQuery("");
                   setStatus("all");
                   setFormId("");
+                  setEventFilter("all");
                   setFrom("");
                   setTo("");
                 }}
@@ -722,6 +743,23 @@ export function ResponsesManager({
                     <a href={`/api/admin/submissions/${detail.submission.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3 text-xs font-semibold text-white dark:bg-teal-400 dark:text-teal-950">
                       <FileText className="size-3.5" /> Open filled PDF
                     </a>
+                    <a
+                      href={`/api/admin/submissions/${detail.submission.id}/pdf`}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="Opens the PDF, then use your browser's print button"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold"
+                    >
+                      Print
+                    </a>
+                    <a
+                      href={whatsappShare(detail)}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-emerald-200 px-3 text-xs font-semibold text-emerald-800 dark:border-emerald-400/30 dark:text-emerald-300"
+                    >
+                      <MessageCircle className="size-3.5" /> WhatsApp
+                    </a>
                     {detail.form ? (
                       <Link href={`/admin/responses?formId=${detail.form.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold">
                         All responses
@@ -748,7 +786,7 @@ export function ResponsesManager({
         onConfirm={() => void deleteOne()}
         busy={busy}
         title={`Delete ${deleting?.refNo ?? "this response"}?`}
-        description="This removes the response and its uploaded images permanently. The action is recorded in the activity log."
+        description="This removes the response and its images for good."
         confirmLabel="Delete response"
       />
       <ConfirmDialog
@@ -757,11 +795,20 @@ export function ResponsesManager({
         onConfirm={() => void bulkRemove()}
         busy={busy}
         title={`Delete ${selected.length} responses?`}
-        description="This permanently removes the selected responses and their uploaded images. Export them first if you need a copy."
+        description="This removes the selected responses and their images for good."
         confirmLabel="Delete selected"
       />
     </div>
   );
+}
+
+function whatsappShare(detail: Detail): string {
+  const phoneField = detail.form?.fields.find((field) => field.type === "phone");
+  const phone = phoneField ? stringifyAnswer(phoneField, detail.submission.answers[phoneField.id]) : "";
+  const base = waLink(phone) ?? "https://wa.me/";
+  const name = detail.submission.refNo;
+  const message = `Your ${detail.event?.name ?? "registration"} response has been received. Reference: ${name}.`;
+  return `${base}?text=${encodeURIComponent(message)}`;
 }
 
 function AnswerRow({ field, value }: { field: FormField; value: unknown }) {

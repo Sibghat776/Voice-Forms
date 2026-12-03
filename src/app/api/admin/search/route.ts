@@ -1,5 +1,5 @@
 import { connectDB } from "@/lib/db";
-import { EventModel, FormModel, SubmissionModel } from "@/models";
+import { FormModel, SubmissionModel } from "@/models";
 import { escapeRegex, handleRouteError, ok, requireAdmin } from "@/lib/api";
 import type { FormField } from "@/lib/form-schema";
 
@@ -14,21 +14,15 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const query = (url.searchParams.get("q") ?? "").trim().slice(0, 80);
     if (query.length < 2) {
-      return ok({ forms: [], events: [], submissions: [] }, { headers: { "Cache-Control": "no-store" } });
+      return ok({ forms: [], submissions: [] }, { headers: { "Cache-Control": "no-store" } });
     }
     await connectDB();
     const safe = new RegExp(escapeRegex(query), "i");
 
-    const [forms, events] = await Promise.all([
-      FormModel.find({ $or: [{ title: safe }, { slug: safe }] })
-        .select("title slug status fields")
-        .limit(6)
-        .lean(),
-      EventModel.find({ $or: [{ name: safe }, { slug: safe }] })
-        .select("name slug status")
-        .limit(4)
-        .lean(),
-    ]);
+    const forms = await FormModel.find({ $or: [{ title: safe }, { slug: safe }] })
+      .select("title slug status fields")
+      .limit(6)
+      .lean();
 
     const schoolFieldIds: string[] = [];
     const allForms = await FormModel.find().select("fields").limit(40).lean();
@@ -59,7 +53,6 @@ export async function GET(req: Request) {
     return ok(
       {
         forms: forms.map((form) => ({ id: String(form._id), title: form.title, slug: form.slug, status: form.status })),
-        events: events.map((event) => ({ id: String(event._id), name: event.name })),
         submissions: submissions.map((submission) => {
           const answers = submission.answers as Record<string, unknown>;
           const firstText = Object.values(answers).find((value) => typeof value === "string" && value.trim().length > 0);

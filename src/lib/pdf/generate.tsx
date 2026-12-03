@@ -6,7 +6,6 @@ import { isInputField, type FormField } from "@/lib/form-schema";
 import { formatDate } from "@/lib/utils";
 import { registerPdfFonts, bundledLogo } from "./fonts";
 import {
-  AnalyticsDocument,
   BulkReportDocument,
   ReceiptDocument,
   ResponseDocument,
@@ -14,7 +13,6 @@ import {
   type BulkRow,
   type PdfFormInfo,
   type PdfSubmission,
-  type AnalyticsPdfData,
 } from "./documents";
 import type { FormDoc } from "@/models";
 
@@ -142,11 +140,6 @@ export async function renderBulkPdf({
       statusTotals={statusTotals}
     />,
   );
-}
-
-export async function renderAnalyticsPdf(data: AnalyticsPdfData): Promise<Buffer> {
-  registerPdfFonts();
-  return renderToBuffer(<AnalyticsDocument data={data} images={{ logo: bundledLogo(), qr: "" }} />);
 }
 
 export function pdfFileName(prefix: string, date = new Date()): string {

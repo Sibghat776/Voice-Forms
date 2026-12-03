@@ -127,6 +127,7 @@ export function FormBuilder({ events, initial, isNew }: Props) {
   const [publishing, setPublishing] = useState(false);
   const [slugTouched, setSlugTouched] = useState(Boolean(initial.slug));
   const savedJsonRef = useRef(JSON.stringify(initial));
+  const saveQueueRef = useRef<Promise<boolean>>(Promise.resolve(true));
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -148,7 +149,8 @@ export function FormBuilder({ events, initial, isNew }: Props) {
   const canSave = Boolean(doc.eventId && doc.title.trim().length >= 2 && (doc.slug || slugify(doc.title)).length >= 2);
 
   const persist = useCallback(
-    async (override?: Partial<BuilderDoc>): Promise<boolean> => {
+    (override?: Partial<BuilderDoc>): Promise<boolean> => {
+      const task = saveQueueRef.current.then(async (): Promise<boolean> => {
       const snapshot: BuilderDoc = { ...docRef.current, ...override };
       if (!snapshot.eventId) {
         setSaveError("Choose an event before saving.");
@@ -209,6 +211,9 @@ export function FormBuilder({ events, initial, isNew }: Props) {
       } finally {
         setSaving(false);
       }
+      });
+      saveQueueRef.current = task.catch(() => false);
+      return task;
     },
     [toast],
   );
@@ -611,7 +616,7 @@ export function FormBuilder({ events, initial, isNew }: Props) {
         ) : null}
       </AnimatePresence>
 
-      <Dialog open={templateOpen} onClose={() => setTemplateOpen(false)} title="Start from a template" description="Applying a template replaces the current fields, theme and settings.">
+      <Dialog open={templateOpen} onClose={() => setTemplateOpen(false)} title="Start from a template" description="This replaces the current fields and design.">
         <div className="space-y-2">
           {formTemplates().map((template) => (
             <button

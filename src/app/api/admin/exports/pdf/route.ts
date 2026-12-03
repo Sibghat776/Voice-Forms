@@ -6,7 +6,6 @@ import { clientIp, hashIp } from "@/lib/tokens";
 import { hitRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 import { loadExportBundle } from "@/lib/export-server";
 import { renderBulkPdf, defaultBulkColumns, toPdfForm, pdfFileName } from "@/lib/pdf/generate";
-import type { BulkColumn } from "@/lib/pdf/documents";
 import type { FormField, FormTheme } from "@/lib/form-schema";
 
 export const runtime = "nodejs";
@@ -38,26 +37,7 @@ export async function GET(req: Request) {
     const event = await EventModel.findById(form.eventId).select("name").lean();
 
     const fields = (form.fields ?? []) as FormField[];
-    let columns = defaultBulkColumns(fields);
-    const requested = url.searchParams.get("columns");
-    if (requested) {
-      const keys = requested.split(",").map((key) => key.trim()).filter(Boolean).slice(0, 10);
-      const chosen: BulkColumn[] = [{ key: "refNo", label: "Ref No", width: 8 }, { key: "createdAt", label: "Date", width: 9 }];
-      for (const key of keys) {
-        const field = fields.find((entry) => entry.id === key);
-        if (!field) continue;
-        chosen.push({
-          key: field.id,
-          label: field.label.replace(/\s*—.*$/, "").slice(0, 26),
-          width: field.type === "long_text" ? 18 : 12,
-          phone: field.type === "phone",
-        });
-      }
-      chosen.push({ key: "status", label: "Status", width: 8 });
-      const total = chosen.reduce((sum, column) => sum + column.width, 0);
-      columns = chosen.map((column) => ({ ...column, width: Math.round((column.width / total) * 100) }));
-    }
-
+    const columns = defaultBulkColumns(fields);
     const matching = bundle.submissions.filter((submission) => String(submission.formId) === String(form._id));
     const buffer = await renderBulkPdf({
       form: toPdfForm(

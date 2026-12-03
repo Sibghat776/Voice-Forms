@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import { EventModel } from "@/models";
 import { blankDoc, withTemplate } from "@/lib/builder";
@@ -30,13 +29,8 @@ export default async function NewFormPage({
       <div>
         <PageHeader kicker="Form maker" title="Create a form" description="An event is needed before a form can be saved." />
         <EmptyState
-          title="Create an event first"
-          description="Forms live inside events. Create an event such as the Principals' Convention, then return here to design its form."
-          action={
-            <Link href="/admin/events" className="inline-flex h-10 items-center rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white">
-              Go to events
-            </Link>
-          }
+          title="No event found"
+          description="Please ask the association office to check the event, then try again."
         />
       </div>
     );

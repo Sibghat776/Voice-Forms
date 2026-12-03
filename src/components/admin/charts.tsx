@@ -96,36 +96,6 @@ export function StatusDonut({ data, height = 220 }: { data: { status: string; co
   );
 }
 
-export function FormBarChart({
-  data,
-  height = 260,
-}: {
-  data: { title: string; count: number }[];
-  height?: number;
-}) {
-  return (
-    <div style={{ height }} role="img" aria-label="Responses per form">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data.slice(0, 6)} layout="vertical" margin={{ left: 4, right: 12, top: 4, bottom: 4 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
-          <XAxis type="number" tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} />
-          <YAxis type="category" dataKey="title" width={110} tick={{ ...AXIS, fontSize: 9 }} tickLine={false} axisLine={false} />
-          <Tooltip
-            contentStyle={{
-              borderRadius: 10,
-              border: "1px solid var(--border)",
-              background: "var(--surface)",
-              color: "var(--foreground)",
-              fontSize: 12,
-            }}
-          />
-          <Bar dataKey="count" name="Responses" radius={[0, 6, 6, 0]} fill="#0F5C5A" barSize={14} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
 export function PeakHoursChart({ data, height = 180 }: { data: { hour: number; count: number }[]; height?: number }) {
   return (
     <div style={{ height }} role="img" aria-label="Responses by hour of day">

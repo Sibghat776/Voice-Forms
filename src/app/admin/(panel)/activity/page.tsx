@@ -9,6 +9,34 @@ export const metadata: Metadata = { title: "Activity" };
 
 const PAGE_SIZE = 40;
 
+const ACTION_LABELS: Record<string, string> = {
+  "auth.login": "Signed in",
+  "auth.login_failed": "Wrong password",
+  "auth.logout": "Signed out",
+  "form.created": "Form created",
+  "form.updated": "Form updated",
+  "form.deleted": "Form deleted",
+  "form.duplicated": "Form duplicated",
+  "submission.created": "New response",
+  "submission.updated": "Response updated",
+  "submission.deleted": "Response deleted",
+  "submission.bulk_status": "Responses updated",
+  "submission.bulk_delete": "Responses deleted",
+  "export.pdf": "PDF report downloaded",
+  "export.single_pdf": "Response PDF downloaded",
+};
+
+function actionLabel(action: string): string {
+  return ACTION_LABELS[action] ?? "Admin action";
+}
+
+function actionTarget(action: string, target: string): string {
+  if (!target || target === "admin") return "";
+  if (action.startsWith("submission") || action === "export.single_pdf") return target.split(":").pop() ?? target;
+  if (action.startsWith("form")) return "Form";
+  return target;
+}
+
 export default async function ActivityPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   const { page: pageParam } = await searchParams;
   const page = Math.max(1, Number(pageParam ?? "1") || 1);
@@ -23,9 +51,9 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   return (
     <div>
       <PageHeader
-        kicker="Governance"
-        title="Activity log"
-        description="A chronological, append-only record of administrative actions and exports. No personal data is written here."
+        kicker="Activity"
+        title="Recent activity"
+        description="A simple record of admin actions. No personal data is written here."
       />
 
       <div className="surface overflow-hidden">
@@ -58,8 +86,10 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="text-[12.5px] font-semibold">
-                      <span className="font-mono text-[11px] text-teal-800 dark:text-teal-300">{entry.action}</span>
-                      {entry.target ? <span className="text-[var(--muted)]"> · {entry.target}</span> : null}
+                      <span className="text-teal-800 dark:text-teal-300">{actionLabel(entry.action)}</span>
+                      {actionTarget(entry.action, entry.target) ? (
+                        <span className="text-[var(--muted)]"> · {actionTarget(entry.action, entry.target)}</span>
+                      ) : null}
                     </p>
                     <time
                       dateTime={new Date(entry.createdAt).toISOString()}
@@ -69,13 +99,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
                       {timeAgo(entry.createdAt)}
                     </time>
                   </div>
-                  {entry.meta && Object.keys(entry.meta).length > 0 ? (
-                    <p className="mt-0.5 text-[10px] text-[var(--muted)]">
-                      {Object.entries(entry.meta)
-                        .map(([key, value]) => `${key}: ${String(value)}`)
-                        .join(" · ")}
-                    </p>
-                  ) : null}
+
                 </div>
               </li>
             ))}
@@ -106,8 +130,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       ) : null}
 
       <p className="mt-4 text-[11px] leading-relaxed text-[var(--muted)]">
-        Sessions expire after 12 hours and sign-outs revoke the server record immediately. The activity log intentionally
-        stores only the action, a reference and small technical metadata.
+        Sessions end after 12 hours. Signing out ends the session right away.
       </p>
     </div>
   );

@@ -3,35 +3,18 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@/components/ui/dialog";
-import {
-  ArrowRight,
-  CalendarDays,
-  FileText,
-  Inbox,
-  LayoutDashboard,
-  Loader2,
-  Network,
-  Search,
-  Download,
-  History,
-  ChartNoAxesColumn,
-} from "lucide-react";
+import { ArrowRight, FileText, History, Inbox, LayoutDashboard, Loader2, Search } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
 
 interface SearchResults {
   forms: { id: string; title: string; slug: string; status: string }[];
-  events: { id: string; name: string }[];
   submissions: { id: string; refNo: string; label: string }[];
 }
 
 const QUICK_LINKS = [
-  { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { label: "Organogram", href: "/admin/organogram", icon: Network },
-  { label: "Events", href: "/admin/events", icon: CalendarDays },
+  { label: "Overview", href: "/admin", icon: LayoutDashboard },
   { label: "Forms", href: "/admin/forms", icon: FileText },
   { label: "Responses", href: "/admin/responses", icon: Inbox },
-  { label: "Analytics", href: "/admin/analytics", icon: ChartNoAxesColumn },
-  { label: "Exports", href: "/admin/exports", icon: Download },
   { label: "Activity", href: "/admin/activity", icon: History },
 ];
 
@@ -88,13 +71,6 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           icon: FileText,
           run: () => router.push(`/admin/forms/${form.id}/edit`),
         })),
-        ...results.events.map((event) => ({
-          key: `event-${event.id}`,
-          label: event.name,
-          hint: "Event",
-          icon: CalendarDays,
-          run: () => router.push(`/admin/events/${event.id}`),
-        })),
         ...results.submissions.map((submission) => ({
           key: `sub-${submission.id}`,
           label: submission.refNo,
@@ -119,7 +95,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title="Command palette" description="Jump to a page, form, event or response." size="lg">
+    <Dialog open={open} onClose={onClose} title="Search" description="Jump to a page, form or response." size="lg">
       <div className="relative">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--muted)]" aria-hidden />
         <input
@@ -138,7 +114,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               go(active);
             }
           }}
-          placeholder="Search forms, events, reference numbers…"
+          placeholder="Search forms and reference numbers…"
           aria-label="Search"
           className="h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] pl-10 pr-4 text-[15px] outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
         />

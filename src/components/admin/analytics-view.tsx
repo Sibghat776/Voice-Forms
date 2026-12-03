@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { BarChart3, Download, Eye, FileText, Loader2, MousePointerClick, Percent } from "lucide-react";
+import { BarChart3, Eye, Loader2, MousePointerClick, Percent } from "lucide-react";
 import { EmptyState, PageHeader, Select, Skeleton } from "@/components/ui/primitives";
 import { STATUS_LABELS, type SubmissionStatus } from "@/lib/config";
 import { cn, formatDate } from "@/lib/utils";
@@ -46,7 +46,7 @@ interface Analytics {
   funnel: { views: number; starts: number; submits: number };
 }
 
-export function AnalyticsView() {
+export function AnalyticsView({ embedded = false }: { embedded?: boolean }) {
   const [data, setData] = useState<Analytics | null>(null);
   const [formId, setFormId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -86,29 +86,13 @@ export function AnalyticsView() {
 
   return (
     <div>
-      <PageHeader
-        kicker="Analytics"
-        title="What the responses are telling us"
-        description="Field-level breakdowns, peak hours and the full visitors-to-submissions funnel, per form."
-        actions={
-          data?.form ? (
-            <>
-              <a
-                href={`/api/admin/analytics/export?format=csv&formId=${data.form.id}`}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 text-xs font-semibold transition hover:border-teal-500"
-              >
-                <Download className="size-3.5" /> CSV summary
-              </a>
-              <a
-                href={`/api/admin/analytics/export?format=pdf&formId=${data.form.id}`}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-teal-700 px-3 text-xs font-semibold text-white dark:bg-teal-400 dark:text-teal-950"
-              >
-                <FileText className="size-3.5" /> PDF summary
-              </a>
-            </>
-          ) : null
-        }
-      />
+      {embedded ? null : (
+        <PageHeader
+          kicker="Insights"
+          title="What the responses are telling us"
+          description="See how people answer, when they visit, and where they stop."
+        />
+      )}
 
       {data && data.forms.length > 0 ? (
         <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -146,9 +130,9 @@ export function AnalyticsView() {
           <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {[
               { label: "Responses", value: data.total, icon: BarChart3 },
-              { label: "Form views", value: data.funnel.views, icon: Eye },
-              { label: "Started filling", value: data.funnel.starts, icon: MousePointerClick },
-              { label: "Completion", value: `${completion}%`, icon: Percent },
+              { label: "Views", value: data.funnel.views, icon: Eye },
+              { label: "Started", value: data.funnel.starts, icon: MousePointerClick },
+              { label: "Finished", value: `${completion}%`, icon: Percent },
             ].map((item) => {
               const Icon = item.icon;
               return (
@@ -195,7 +179,7 @@ export function AnalyticsView() {
 
             <section className="surface p-4">
               <h2 className="font-serif text-lg">Devices</h2>
-              <p className="mb-3 text-[11px] text-[var(--muted)]">Browser family, from the request user agent</p>
+              <p className="mb-3 text-[11px] text-[var(--muted)]">How people opened the form</p>
               {data.devices.length === 0 ? (
                 <Empty label="No device data yet." />
               ) : (
@@ -217,11 +201,11 @@ export function AnalyticsView() {
                 </div>
               )}
               <div className="mt-5 border-t border-[var(--border)] pt-3">
-                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--muted)]">Funnel</h3>
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--muted)]">Steps</h3>
                 {[
-                  { label: "Views", value: data.funnel.views, color: "#2B7BA8" },
-                  { label: "Starts", value: data.funnel.starts, color: "#D9A441" },
-                  { label: "Submissions", value: data.funnel.submits, color: "#0F5C5A" },
+                  { label: "Viewed", value: data.funnel.views, color: "#2B7BA8" },
+                  { label: "Started", value: data.funnel.starts, color: "#D9A441" },
+                  { label: "Sent", value: data.funnel.submits, color: "#0F5C5A" },
                 ].map((stage) => (
                   <div key={stage.label} className="mt-2">
                     <div className="flex justify-between text-[10px] text-[var(--muted)]">

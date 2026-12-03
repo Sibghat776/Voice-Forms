@@ -1,5 +1,5 @@
 /**
- * Edge-compatible session signature check used by middleware.
+ * Edge-compatible session signature check used by the proxy.
  * Mirrors the HKDF + HMAC derivation in lib/tokens.ts, which is the
  * authoritative implementation used by the server and the database guard.
  */

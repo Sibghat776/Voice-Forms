@@ -5,34 +5,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  CalendarDays,
-  ChartNoAxesColumn,
-  ChevronLeft,
-  Command,
-  Download,
-  FileText,
-  History,
-  Inbox,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Network,
-  Search,
-  X,
-} from "lucide-react";
+import { ChevronLeft, Command, FileText, History, Inbox, LayoutDashboard, LogOut, Menu, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
 import { CommandPalette } from "./command-palette";
 
 const NAV = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/organogram", label: "Organogram", icon: Network },
-  { href: "/admin/events", label: "Events", icon: CalendarDays },
+  { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/forms", label: "Forms", icon: FileText },
   { href: "/admin/responses", label: "Responses", icon: Inbox },
-  { href: "/admin/analytics", label: "Analytics", icon: ChartNoAxesColumn },
-  { href: "/admin/exports", label: "Exports", icon: Download },
   { href: "/admin/activity", label: "Activity", icon: History },
 ];
 
@@ -158,9 +139,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </button>
           <div className="min-w-0">
             <p className="truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--muted)]">
-              Voice Forms / {current?.label ?? "Admin"}
+              <span className="hidden sm:inline">Voice Forms / </span>
+              {current?.label ?? "Admin"}
             </p>
-            <p className="truncate text-sm font-semibold text-[var(--foreground)]">Voice of Private Schools Association</p>
+            <p className="hidden truncate text-sm font-semibold text-[var(--foreground)] sm:block">Voice of Private Schools Association</p>
           </div>
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <button

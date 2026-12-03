@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Copy, Download, ExternalLink, MessageCircle, QrCode, Share2 } from "lucide-react";
+import { Copy, Download, ExternalLink, MessageCircle, Share2 } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
@@ -19,13 +18,7 @@ export function ShareDialog({
   title: string;
 }) {
   const { toast } = useToast();
-  const [embed, setEmbed] = useState(false);
   const url = `${SITE.canonicalUrl}/f/${slug}`;
-  const embedCode = `<iframe src="${url}" width="100%" height="900" style="border:0;border-radius:16px" title="${title.replace(/"/g, "&quot;")}" loading="lazy"></iframe>`;
-
-  useEffect(() => {
-    if (!open) setEmbed(false);
-  }, [open]);
 
   const copy = async (text: string, label: string) => {
     try {
@@ -41,7 +34,7 @@ export function ShareDialog({
       open={open}
       onClose={onClose}
       title="Share this form"
-      description="Send the link, print the QR code, or embed the form on a school website."
+      description="Send the link, share it on WhatsApp, or print the QR code."
       size="md"
     >
       <div className="space-y-4">
@@ -87,37 +80,12 @@ export function ShareDialog({
             >
               <ExternalLink className="size-4" /> Open public form
             </a>
-            <button
-              type="button"
-              onClick={() => setEmbed((current) => !current)}
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border)] px-3 text-left text-sm font-semibold transition hover:border-teal-500"
-            >
-              <QrCode className="size-4" /> {embed ? "Hide embed code" : "Show embed code"}
-            </button>
           </div>
         </div>
 
-        {embed ? (
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/60 p-3">
-            <div className="mb-1.5 flex items-center justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--muted)]">Embed snippet</p>
-              <button
-                type="button"
-                onClick={() => void copy(embedCode, "Embed code")}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-800 hover:underline dark:text-teal-300"
-              >
-                <Copy className="size-3" /> Copy code
-              </button>
-            </div>
-            <pre className="max-h-24 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-[var(--surface)] p-2 text-[10px] leading-relaxed text-[var(--muted)]">
-              {embedCode}
-            </pre>
-          </div>
-        ) : null}
-
         <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-[var(--muted)]">
           <Share2 className="mt-0.5 size-3.5 shrink-0" />
-          The link always uses the canonical domain. QR codes are generated at 720px and are safe to print.
+          The QR code is safe to print on notices and invitations.
         </p>
       </div>
     </Dialog>

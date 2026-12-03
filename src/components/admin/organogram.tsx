@@ -89,7 +89,7 @@ export function Organogram({ data, compact = false }: { data: OrganogramData; co
               <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-gold-200">Platform</span>
               <span className="font-serif text-lg leading-tight">Voice Forms</span>
               <span className="mt-1 text-[10px] text-white/70">
-                {totals.events} events · {totals.forms} forms · {totals.responses} responses
+                {totals.events} {totals.events === 1 ? "event" : "events"} · {totals.forms} {totals.forms === 1 ? "form" : "forms"} · {totals.responses} {totals.responses === 1 ? "response" : "responses"}
               </span>
             </div>
             <span className="h-5 w-px bg-[var(--border-strong)]" aria-hidden />
@@ -117,7 +117,7 @@ export function Organogram({ data, compact = false }: { data: OrganogramData; co
                         ) : null}
                       </span>
                       <span className="mt-0.5 block text-[10px] text-[var(--muted)]">
-                        {event.forms.length} forms · {eventResponses} responses
+                        {event.forms.length} {event.forms.length === 1 ? "form" : "forms"} · {eventResponses} {eventResponses === 1 ? "response" : "responses"}
                       </span>
                     </span>
                     <ChevronDown className={cn("size-4 shrink-0 text-[var(--muted)] transition-transform", open && "rotate-180")} />
@@ -202,10 +202,10 @@ export function Organogram({ data, compact = false }: { data: OrganogramData; co
                             );
                           })}
                           <Link
-                            href={`/admin/events/${event.id}`}
+                            href="/admin/responses"
                             className="block rounded-md px-1 py-1 text-[10px] font-semibold text-teal-700 transition hover:underline dark:text-teal-300"
                           >
-                            Open event →
+                            View responses →
                           </Link>
                         </div>
                       </motion.div>

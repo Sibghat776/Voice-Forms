@@ -22,11 +22,9 @@ export interface DashboardStats {
     today: number;
     week: number;
     month: number;
-    completionRate: number;
     confirmedRate: number;
   };
   series: { date: string; label: string; count: number }[];
-  byForm: { id: string; title: string; eventName: string; count: number }[];
   byStatus: { status: SubmissionStatus; count: number }[];
   funnel: { id: string; title: string; views: number; starts: number; submits: number }[];
   heatmap: { date: string; count: number }[];
@@ -40,15 +38,6 @@ export interface DashboardStats {
     phone: string;
     formTitle: string;
     eventName: string;
-  }[];
-  bev: {
-    id: string;
-    name: string;
-    slug: string;
-    status: string;
-    formCount: number;
-    responseCount: number;
-    cap: number | null;
   }[];
   organogram: {
     events: {
@@ -169,29 +158,6 @@ export async function getDashboardStats(rangeDays = 30): Promise<DashboardStats>
     });
   }
 
-  const totalsFunnel = { views: 0, starts: 0, submits: 0 };
-  for (const entry of funnelMap.values()) {
-    totalsFunnel.views += entry.views;
-    totalsFunnel.starts += entry.starts;
-    totalsFunnel.submits += entry.submits;
-  }
-  const completionRate = totalsFunnel.views > 0 ? Math.min(100, Math.round((totalsFunnel.submits / totalsFunnel.views) * 100)) : 0;
-
-  const bev = events.map((event) => {
-    const eventForms = forms.filter((form) => String(form.eventId) === String(event._id));
-    const responseCount = eventForms.reduce((sum, form) => sum + (byFormMap.get(String(form._id)) ?? 0), 0);
-    const caps = eventForms.map((form) => form.settings?.maxSubmissions).filter((cap): cap is number => typeof cap === "number");
-    return {
-      id: String(event._id),
-      name: event.name,
-      slug: event.slug,
-      status: event.status,
-      formCount: eventForms.length,
-      responseCount,
-      cap: caps.length ? caps.reduce((a, b) => a + b, 0) : null,
-    };
-  });
-
   const recent = recentRaw.slice(0, 8).map((submission) => {
     const form = formById.get(String(submission.formId));
     const fields = (form?.fields ?? []) as FormField[];
@@ -211,16 +177,6 @@ export async function getDashboardStats(rangeDays = 30): Promise<DashboardStats>
       eventName: eventById.get(String(submission.eventId))?.name ?? "",
     };
   });
-
-  const topSchoolCounts = new Map<string, number>();
-  for (const submission of recentRaw) {
-    const form = formById.get(String(submission.formId));
-    const field = ((form?.fields ?? []) as FormField[]).find((entry) => /school/i.test(entry.label));
-    if (!field) continue;
-    const value = String((submission.answers as Record<string, unknown>)[field.id] ?? "").trim();
-    if (!value) continue;
-    topSchoolCounts.set(value, (topSchoolCounts.get(value) ?? 0) + 1);
-  }
 
   const organogram = {
     events: events.map((event) => ({
@@ -249,18 +205,9 @@ export async function getDashboardStats(rangeDays = 30): Promise<DashboardStats>
       today,
       week,
       month,
-      completionRate,
       confirmedRate: responses > 0 ? Math.round((confirmed / responses) * 100) : 0,
     },
     series,
-    byForm: forms
-      .map((form) => ({
-        id: String(form._id),
-        title: form.title,
-        eventName: eventById.get(String(form.eventId))?.name ?? "",
-        count: byFormMap.get(String(form._id)) ?? 0,
-      }))
-      .sort((a, b) => b.count - a.count),
     byStatus: STATUSES.map((status) => ({ status, count: statusMap.get(status) ?? 0 })),
     funnel: forms
       .map((form) => {
@@ -286,7 +233,6 @@ export async function getDashboardStats(rangeDays = 30): Promise<DashboardStats>
       return out;
     })(),
     recent,
-    bev,
     organogram,
     rangeDays: days,
     generatedAt: new Date().toISOString(),
