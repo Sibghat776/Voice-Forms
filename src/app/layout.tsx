@@ -6,9 +6,9 @@ import { ToastProvider } from "@/components/ui/toast";
 
 const inter = localFont({
   src: [
-    { path: "../assets/fonts/Inter-Regular.ttf", weight: "400", style: "normal" },
-    { path: "../assets/fonts/Inter-SemiBold.ttf", weight: "600", style: "normal" },
-    { path: "../assets/fonts/Inter-Bold.ttf", weight: "700", style: "normal" },
+    { path: "../assets/fonts/Inter-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../assets/fonts/Inter-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../assets/fonts/Inter-Bold.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-inter",
   display: "swap",
@@ -18,8 +18,8 @@ const inter = localFont({
 
 const playfair = localFont({
   src: [
-    { path: "../assets/fonts/PlayfairDisplay-Regular.ttf", weight: "400", style: "normal" },
-    { path: "../assets/fonts/PlayfairDisplay-Bold.ttf", weight: "700", style: "normal" },
+    { path: "../assets/fonts/PlayfairDisplay-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../assets/fonts/PlayfairDisplay-Bold.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-playfair",
   display: "swap",
@@ -70,7 +70,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem('vf-theme');var 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${inter.variable} ${playfair.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

@@ -74,7 +74,7 @@ function StateCard({
   const accent = tone === "gold" ? "text-gold-700 border-gold-300" : tone === "crimson" ? "text-[var(--crimson)] border-rose-200" : "text-teal-700 border-teal-200";
   return (
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden mesh-bg px-4 py-10">
-      <div className="relative w-full max-w-lg rounded-2xl border-2 border-gold-400/70 bg-white p-1.5 shadow-[var(--shadow-deep)]">
+      <div className="paper relative w-full max-w-lg rounded-2xl border-2 border-gold-400/70 bg-white p-1.5 shadow-[var(--shadow-deep)]">
         <div className="rounded-xl border border-teal-800/20 px-6 py-10 text-center sm:px-10">
           <Image src="/logo.png" alt="Voice of Private Schools Association" width={72} height={72} className="mx-auto size-16 object-contain" />
           <p className={`mt-5 text-[10px] font-bold uppercase tracking-[0.24em] ${accent.split(" ")[0]}`}>{eyebrow}</p>
@@ -85,7 +85,7 @@ function StateCard({
               href="/"
               className="inline-flex h-10 items-center rounded-xl bg-teal-700 px-5 text-sm font-semibold text-white transition hover:bg-teal-800 active:scale-[0.98]"
             >
-              Back to Voice Forms
+              Back to home
             </Link>
             <a
               href={`mailto:?subject=${encodeURIComponent("Voice of Private Schools Association")}`}
@@ -114,9 +114,9 @@ export default async function PublicFormPage({ params }: { params: Promise<{ slu
   if (form.status === "draft") {
     return (
       <StateCard
-        eyebrow="Not published"
-        title="This form is not available yet"
-        message="The organisers are still preparing this form. Please check back soon, or contact the association for the latest schedule."
+        eyebrow="Not open"
+        title="This form is not open yet"
+        message="Please check back soon."
         tone="gold"
       />
     );
@@ -126,8 +126,8 @@ export default async function PublicFormPage({ params }: { params: Promise<{ slu
     return (
       <StateCard
         eyebrow="Closed"
-        title="This form is now closed"
-        message="Responses are no longer being accepted for this form. If you have already registered, keep the reference number from your confirmation."
+        title="This form is closed"
+        message="You can no longer send a response. Please contact the association if you need help."
         tone="crimson"
       />
     );
@@ -139,11 +139,11 @@ export default async function PublicFormPage({ params }: { params: Promise<{ slu
     return (
       <StateCard
         eyebrow="Opening soon"
-        title="This form has not opened yet"
-        message={`The form opens on ${new Date(openAt).toLocaleString("en-PK", {
+        title="This form opens soon"
+        message={`Please come back on ${new Date(openAt).toLocaleString("en-PK", {
           dateStyle: "long",
           timeStyle: "short",
-        })}. Please return then.`}
+        })}.`}
         tone="gold"
       />
     );
@@ -152,11 +152,11 @@ export default async function PublicFormPage({ params }: { params: Promise<{ slu
     return (
       <StateCard
         eyebrow="Closed"
-        title="The deadline has passed"
-        message={`This form closed on ${new Date(closeAt).toLocaleString("en-PK", {
+        title="This form has closed"
+        message={`It closed on ${new Date(closeAt).toLocaleString("en-PK", {
           dateStyle: "long",
           timeStyle: "short",
-        })}. Please contact the association if you need to make changes.`}
+        })}. Please contact the association if you need help.`}
         tone="crimson"
       />
     );
@@ -167,9 +167,9 @@ export default async function PublicFormPage({ params }: { params: Promise<{ slu
     if (count >= form.settings.maxSubmissions) {
       return (
         <StateCard
-          eyebrow="Limit reached"
+          eyebrow="Full"
           title="This form is full"
-          message="The maximum number of responses has been received. Please contact the association for further assistance."
+          message="No more responses can be accepted. Please contact the association."
           tone="gold"
         />
       );

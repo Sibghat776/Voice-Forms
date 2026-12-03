@@ -31,11 +31,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="relative max-w-md">
           <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-gold-300">Voice of Private Schools Association</p>
           <h1 className="mt-4 font-serif text-4xl leading-[1.12] xl:text-5xl">
-            The command centre for every school form.
+            Every form, in one calm place.
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-white/70">
-            Build forms, follow responses, issue PDF records and keep the association&apos;s registrations in one
-            dignified, secure place.
+            Build forms, follow responses and download records. Secure and simple.
           </p>
           <div className="mt-8 flex items-center gap-3" aria-hidden>
             <span className="h-px w-16 bg-gold-400" />
@@ -64,7 +63,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
           <LoginForm next={safeNext} />
           <p className="mt-8 text-center text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">
-            One password. No accounts. Sessions expire after 12 hours.
+            One password. Sessions end after 12 hours.
           </p>
         </div>
       </section>

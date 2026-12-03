@@ -72,6 +72,25 @@
   --motion-slow: 350ms;
 }
 
+/* The public registration card always reads like printed paper, in both themes. */
+.paper {
+  color-scheme: light;
+  --background: #fbf8f1;
+  --foreground: #17211f;
+  --surface: #ffffff;
+  --surface-muted: #f6f2e9;
+  --border: #e5dfd1;
+  --border-strong: #d3cbb8;
+  --ring: #0f5c5a;
+  --muted: #4c5a57;
+  --primary: #0f5c5a;
+  --primary-foreground: #ffffff;
+  --accent: #d9a441;
+  --accent-foreground: #402f0a;
+  --danger: #b3122d;
+  --crimson: #b3122d;
+}
+
 .dark {
   --background: #0b1413;
   --foreground: #edf3f1;
@@ -189,6 +208,33 @@ body {
 @keyframes shimmer {
   100% {
     transform: translateX(100%);
+  }
+}
+
+@keyframes form-shine {
+  0%,
+  72% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.form-button .shine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.22), transparent);
+  animation: form-shine 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-button .shine::after {
+    animation: none;
+    display: none;
   }
 }
 

@@ -46,7 +46,7 @@ export function LoginForm({ next }: { next: string }) {
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-[var(--shadow-lifted)] sm:p-7"
     >
       <div className="mb-6">
@@ -55,7 +55,7 @@ export function LoginForm({ next }: { next: string }) {
         </span>
         <h2 className="mt-3 font-serif text-2xl text-[var(--foreground)]">Admin sign in</h2>
         <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
-          Enter the association&apos;s admin password to continue.
+          Enter the admin password to continue.
         </p>
       </div>
 
@@ -118,7 +118,7 @@ export function LoginForm({ next }: { next: string }) {
 
       <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-relaxed text-[var(--muted)]">
         <ShieldCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-        Repeated attempts are rate-limited. Sessions are stored server-side and revoked on sign out.
+        Too many wrong attempts are blocked. Signing out ends the session.
       </p>
     </motion.div>
   );
