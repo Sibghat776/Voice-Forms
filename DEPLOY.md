@@ -5,7 +5,7 @@ This app needs exactly two environment variables:
 - `MONGODB_URI` — the MongoDB Atlas connection string.
 - `ADMIN_PASSWORD` — the password used at `/admin/login`.
 
-The production domain is `https://voice-forms.vercel.app`. No other service, key, or domain is required.
+The production domain is `https://vps-forms.vercel.app`. No other service, key, or domain is required.
 
 ## 1. Push the project to GitHub
 
@@ -43,12 +43,12 @@ Node.js is pinned to `22.x` through `package.json`. Vercel reads the PDF route d
 
 ## 4. Assign the production domain
 
-After the first deploy, open **Project → Settings → Domains**. If `voice-forms.vercel.app` is not already assigned, add it and follow Vercel's DNS instructions. Do not use any other domain in the app configuration.
+After the first deploy, open **Project → Settings → Domains**. If `vps-forms.vercel.app` is not already assigned, add it and follow Vercel's DNS instructions. Do not use any other domain in the app configuration.
 
 ## 5. Check the live deployment
 
-1. Open `https://voice-forms.vercel.app/api/health`. It should return `{"status":"ok","database":"ready"}`.
-2. Open `https://voice-forms.vercel.app/admin` and sign in with `ADMIN_PASSWORD`.
+1. Open `https://vps-forms.vercel.app/api/health`. It should return `{"status":"ok","database":"ready"}`.
+2. Open `https://vps-forms.vercel.app/admin` and sign in with `ADMIN_PASSWORD`.
 3. Confirm the seeded event and form are visible.
 4. Open the form link, submit one test response, and confirm the confirmation screen appears.
 5. Download the single-response PDF and the filtered report PDF from **Responses**.

@@ -10,6 +10,7 @@ import {
 } from "@/lib/tokens";
 import { conventionFields } from "@/lib/templates";
 import { validateAnswers } from "@/lib/form-schema";
+import { SITE } from "@/lib/config";
 
 describe("password and session security", () => {
   it("compares the admin password in constant time and rejects near matches", () => {
@@ -74,14 +75,14 @@ describe("input hardening", () => {
   });
 
   it("requires same-origin requests for state-changing calls", () => {
-    const request = new Request("https://voice-forms.vercel.app/api/admin/forms", {
+    const request = new Request(`${SITE.canonicalUrl}/api/admin/forms`, {
       method: "POST",
       headers: { origin: "https://evil.example" },
     });
     expect(isSameOrigin(request)).toBe(false);
-    const good = new Request("https://voice-forms.vercel.app/api/admin/forms", {
+    const good = new Request(`${SITE.canonicalUrl}/api/admin/forms`, {
       method: "POST",
-      headers: { origin: "https://voice-forms.vercel.app" },
+      headers: { origin: SITE.canonicalUrl },
     });
     expect(isSameOrigin(good)).toBe(true);
   });

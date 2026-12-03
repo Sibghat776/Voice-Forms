@@ -6,7 +6,7 @@ export const SITE = {
   name: "Voice Forms",
   organisation: "Voice of Private Schools Association",
   shortOrganisation: "VPSA",
-  canonicalUrl: "https://voice-forms.vercel.app",
+  canonicalUrl: "https://vps-forms.vercel.app",
   description:
     "Official registration and response platform of the Voice of Private Schools Association.",
   locale: "en_PK",

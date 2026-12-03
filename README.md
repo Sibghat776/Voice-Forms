@@ -2,7 +2,7 @@
 
 Event registration and form management for the **Voice of Private Schools Association (VPSA)**. Voice Forms pairs a public, mobile-first registration experience with a password-only admin workspace for building forms, following responses, and exporting data.
 
-The seeded event is **Principals' Convention 2026**, open at `https://voice-forms.vercel.app/f/principals-convention-2026`.
+The seeded event is **Principals' Convention 2026**, open at `https://vps-forms.vercel.app/f/principals-convention-2026`.
 
 ## Stack
 
@@ -83,7 +83,7 @@ Receipt downloads require a signed, time-limited token; there is no public enume
 
 ## How it works
 
-- `src/lib/config.ts` — canonical URL (`https://voice-forms.vercel.app`), palette, environment parsing, database name, and session constants. This is the only place the domain appears in application code.
+- `src/lib/config.ts` — canonical URL (`https://vps-forms.vercel.app`), palette, environment parsing, database name, and session constants. This is the only place the domain appears in application code.
 - `src/lib/form-schema.ts` — field definitions and runtime schemas, answer normalisation, image magic bytes, visibility, and progress.
 - `src/lib/seed.ts` — idempotent seed guarded by a `Meta` flag; safe to call on every cold start. Seeding never overwrites existing content and never recreates deleted seed data.
 - `src/lib/auth.ts`, `tokens.ts`, `edge-session.ts`, `src/proxy.ts` — HKDF key derivation, HMAC session cookies, CSRF, and edge-safe session checks. Protected layouts still verify the session in MongoDB.
@@ -112,7 +112,7 @@ See [DEPLOY.md](./DEPLOY.md) for the complete first-deploy checklist.
 1. Import the repository into Vercel; the framework preset is Next.js, no build overrides are needed.
 2. Set `MONGODB_URI` and `ADMIN_PASSWORD` for Production (and Preview if desired).
 3. Deploy. The app seeds the convention event/form on first request in an empty database.
-4. Verify `https://voice-forms.vercel.app/api/health`, then sign in at `/admin`.
+4. Verify `https://vps-forms.vercel.app/api/health`, then sign in at `/admin`.
 
 Security headers, CSP, and HSTS are configured in `next.config.ts`. No writes are made to the filesystem at runtime, so the app is safe on Vercel's read-only lambdas.
 
