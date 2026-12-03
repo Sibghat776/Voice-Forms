@@ -4,9 +4,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   outputFileTracingIncludes: {
-    "/api/admin/exports/pdf": ["./src/assets/fonts/**"],
-    "/api/admin/submissions/pdf": ["./src/assets/fonts/**"],
-    "/api/public/submissions/**": ["./src/assets/fonts/**"],
+    "/api/admin/exports/pdf": ["./src/assets/fonts/*.ttf", "./public/logo.png"],
+    "/api/admin/submissions/**": ["./src/assets/fonts/*.ttf", "./public/logo.png"],
+    "/api/public/receipt/**": ["./src/assets/fonts/*.ttf", "./public/logo.png"],
   },
   async headers() {
     const devScripts = process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'";

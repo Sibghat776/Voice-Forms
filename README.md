@@ -14,7 +14,7 @@ The seeded event is **Principals' Convention 2026**, open at `https://voice-form
 
 ## Getting started
 
-Requirements: Node.js 20.9+ and a MongoDB connection string (MongoDB Atlas or a local server).
+Requirements: Node.js 22.x and a MongoDB connection string (MongoDB Atlas or a local server).
 
 ```bash
 npm install
@@ -27,7 +27,7 @@ Open `http://localhost:3000` for the public site and `http://localhost:3000/admi
 
 ### Environment variables
 
-Only two variables are used. The app refuses to boot without them.
+Only two variables are used. Production builds do not require them; runtime requests report a clear configuration error when they are missing.
 
 | Variable | Purpose |
 | --- | --- |
@@ -83,7 +83,7 @@ Receipt downloads require a signed, time-limited token; there is no public enume
 
 ## How it works
 
-- `src/lib/config.ts` — canonical URL (`https://voice-forms.vercel.app`), palette, environment parsing, database name, and session constants. This is the only place the domain appears.
+- `src/lib/config.ts` — canonical URL (`https://voice-forms.vercel.app`), palette, environment parsing, database name, and session constants. This is the only place the domain appears in application code.
 - `src/lib/form-schema.ts` — field definitions and runtime schemas, answer normalisation, image magic bytes, visibility, and progress.
 - `src/lib/seed.ts` — idempotent seed guarded by a `Meta` flag; safe to call on every cold start. Seeding never overwrites existing content and never recreates deleted seed data.
 - `src/lib/auth.ts`, `tokens.ts`, `edge-session.ts`, `src/proxy.ts` — HKDF key derivation, HMAC session cookies, CSRF, and edge-safe session checks. Protected layouts still verify the session in MongoDB.
@@ -106,6 +106,8 @@ Receipt downloads require a signed, time-limited token; there is no public enume
 | `metas` | Seed and migration flags. |
 
 ## Deployment (Vercel)
+
+See [DEPLOY.md](./DEPLOY.md) for the complete first-deploy checklist.
 
 1. Import the repository into Vercel; the framework preset is Next.js, no build overrides are needed.
 2. Set `MONGODB_URI` and `ADMIN_PASSWORD` for Production (and Preview if desired).

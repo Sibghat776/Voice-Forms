@@ -13,7 +13,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Ground rules
 
 - **Only two environment variables exist:** `MONGODB_URI` and `ADMIN_PASSWORD`. Do not add required env vars. Any signing material must be derived with HKDF from `ADMIN_PASSWORD` (see `src/lib/tokens.ts`).
-- **The only production domain is `https://voice-forms.vercel.app`.** It lives in `SITE.url` in `src/lib/config.ts`. Do not hardcode it anywhere else.
+- **The only production domain is `https://voice-forms.vercel.app`.** It lives in `SITE.canonicalUrl` in `src/lib/config.ts`. Do not hardcode it anywhere else.
 - **Never write to disk at runtime.** Uploaded images are compressed client-side, validated as base64 with magic bytes, and stored in MongoDB. The only filesystem reads are bundled assets (fonts, `public/logo.png`).
 - **Database selection is automatic:** `voice_forms` in production, `voice_forms_dev` otherwise. Tests must use `mongodb-memory-server` and must never point at a real database.
 - **Keep the seed idempotent.** `ensureSeeded()` is guarded by a `Meta` flag; it must not recreate content deleted after the first run, and it must not overwrite admin edits.

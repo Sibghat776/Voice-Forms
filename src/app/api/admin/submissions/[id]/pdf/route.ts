@@ -9,6 +9,7 @@ import { renderResponsePdf, toPdfForm, pdfFileName } from "@/lib/pdf/generate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
